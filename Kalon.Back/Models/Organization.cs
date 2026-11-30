@@ -108,12 +108,16 @@ public static class PlanTypes
     public static bool IsValid(string? value) =>
         value is not null && All.Contains(value);
 
+    public static bool IsFree(string? value) =>
+        string.Equals(Normalize(value), Free, StringComparison.Ordinal);
+
     public static string Normalize(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return Free;
 
-        if (string.Equals(value, Free, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(value, Free, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(value, "Gratuit", StringComparison.OrdinalIgnoreCase))
             return Free;
         if (string.Equals(value, Basic, StringComparison.OrdinalIgnoreCase)
             || string.Equals(value, "Pro", StringComparison.OrdinalIgnoreCase))

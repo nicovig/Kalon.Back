@@ -90,7 +90,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 address.Property(a => a.PostalCode).HasColumnName("address_postal_code");
                 address.Property(a => a.City).HasColumnName("address_city");
                 address.Property(a => a.Country).HasColumnName("address_country");
-                address.Property(a => a.Phone).HasColumnName("address_phone");
+                address.Property(a => a.MobilePhone).HasColumnName("address_mobile_phone");
+                address.Property(a => a.LandlinePhone).HasColumnName("address_landline_phone");
                 address.Property(a => a.Email).HasColumnName("address_email");
             });
 
@@ -106,7 +107,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 enterprise.Property(e => e.ContactFirstname).HasColumnName("enterprise_contact_firstname");
                 enterprise.Property(e => e.ContactLastname).HasColumnName("enterprise_contact_lastname");
                 enterprise.Property(e => e.ContactEmail).HasColumnName("enterprise_contact_email");
-                enterprise.Property(e => e.ContactPhone).HasColumnName("enterprise_contact_phone");
+                enterprise.Property(e => e.ContactMobilePhone).HasColumnName("enterprise_contact_mobile_phone");
+                enterprise.Property(e => e.ContactLandlinePhone).HasColumnName("enterprise_contact_landline_phone");
             });
 
             entity.HasOne(c => c.MainContact)

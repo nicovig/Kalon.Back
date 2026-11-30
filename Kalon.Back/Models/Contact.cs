@@ -100,7 +100,8 @@ public class ContactAddress
     public string PostalCode { get; set; }
     public string City { get; set; }
     public string Country { get; set; }
-    public string? Phone { get; set; }
+    public string? MobilePhone { get; set; }
+    public string? LandlinePhone { get; set; }
     public string? Email { get; set; }
 }
 
@@ -128,5 +129,6 @@ public class ContactEnterprise
     public string? ContactFirstname { get; set; }
     public string? ContactLastname { get; set; }
     public string? ContactEmail { get; set; }
-    public string? ContactPhone { get; set; }
+    public string? ContactMobilePhone { get; set; }
+    public string? ContactLandlinePhone { get; set; }
 }

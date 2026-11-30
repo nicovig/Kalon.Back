@@ -34,6 +34,8 @@ builder.Services.AddScoped<ISendingService, SendingService>();
 builder.Services.AddScoped<IAiMailGeneratorService, AiMailGeneratorService>();
 builder.Services.AddScoped<IQuotaService, QuotaService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddSingleton<IArchivePurgeConfirmationStore, ArchivePurgeConfirmationStore>();
+builder.Services.AddScoped<IPlanQuotaService, PlanQuotaService>();
 builder.Services.AddScoped<ISearchCreditService, SearchCreditService>();
 builder.Services.AddScoped<GrantMonthlySearchCreditsJob>();
 builder.Services.AddScoped<IAdminOnboardingService, AdminOnboardingService>();

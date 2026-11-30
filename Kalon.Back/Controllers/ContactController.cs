@@ -431,7 +431,8 @@ public class ContactController(
                         PostalCode = c.Address.PostalCode,
                         City = c.Address.City,
                         Country = c.Address.Country,
-                        Phone = c.Address.Phone,
+                        MobilePhone = c.Address.MobilePhone,
+                        LandlinePhone = c.Address.LandlinePhone,
                         Email = c.Address.Email
                     },
                 Enterprise = c.Enterprise == null
@@ -448,7 +449,8 @@ public class ContactController(
                         ContactFirstname = c.Enterprise.ContactFirstname,
                         ContactLastname = c.Enterprise.ContactLastname,
                         ContactEmail = c.Enterprise.ContactEmail,
-                        ContactPhone = c.Enterprise.ContactPhone
+                        ContactMobilePhone = c.Enterprise.ContactMobilePhone,
+                        ContactLandlinePhone = c.Enterprise.ContactLandlinePhone
                     },
                 Tags = c.Tags
                     .OrderBy(t => t.Name)
