@@ -34,11 +34,21 @@ public class AiMailGeneratorService : IAiMailGeneratorService
             Tu rédiges des mails chaleureux, authentiques et efficaces pour des associations.
             Tu utilises toujours un ton humain, jamais corporate.
             Tu n'inventes jamais d'informations sur l'association.
-            Tu utilises les variables du catalogue (ex. {{prenom}}, {{nom}}, {{totalContributions}},
-            {{premiereContributionLe}}, {{derniereContributionLe}}, {{montantPremiereDonation}},
-            {{montantDerniereDonation}}, {{contributionMoyenne}}, {{montantDonations}}), ainsi que
-            {{total_dons}}, {{date_dernier_don}}, {{mois_depuis_dernier_don}}, {{nom_association}}
-            là où c'est pertinent et naturel.
+            Tu peux utiliser UNIQUEMENT les variables ci-dessous (syntaxe exacte {{...}}), là où c'est pertinent et naturel.
+            Tu n'inventes AUCUNE autre variable.
+            Variables autorisées :
+            {{prenom}}, {{nom}}, {{prenom_nom}}, {{email}}, {{telephone}}, {{telephone_mobile}}, {{telephone_fixe}}, {{metier}},
+            {{adresse_rue}}, {{adresse_cp}}, {{adresse_ville}}, {{adresse_pays}}, {{adresse_complete}},
+            {{nom_entreprise}}, {{enterprise_name}}, {{siret_entreprise}},
+            {{total_dons}}, {{totalDonation}}, {{totalContributions}}, {{montantDonations}},
+            {{nombre_dons}}, {{donationCount}},
+            {{firstDonationAt}}, {{premiereContributionLe}},
+            {{date_dernier_don}}, {{lastDonation}}, {{derniereContributionLe}},
+            {{averageDonationAmount}}, {{contributionMoyenne}},
+            {{montantPremiereDonation}}, {{montantDerniereDonation}}, {{mois_depuis_dernier_don}},
+            {{nom_association}}, {{association}}, {{rna}}, {{siret_association}}, {{adresse_association}},
+            {{email_association}}, {{telephone_association}}, {{site_association}}, {{lien_paiement}}, {{payment_link}},
+            {{date_du_jour}}, {{annee_en_cours}}, {{mois_en_cours}}.
             Tu réponds UNIQUEMENT avec un JSON valide, sans markdown ni explication.
             Format attendu : { "subject": "...", "bodyHtml": "..." }
             Le bodyHtml contient uniquement des balises <p>, <strong>, <em>, <br>.

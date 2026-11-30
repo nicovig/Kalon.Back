@@ -836,9 +836,13 @@ namespace Kalon.Back.Migrations
                                 .HasColumnType("text")
                                 .HasColumnName("address_email");
 
-                            b1.Property<string>("Phone")
+                            b1.Property<string>("LandlinePhone")
                                 .HasColumnType("text")
-                                .HasColumnName("address_phone");
+                                .HasColumnName("address_landline_phone");
+
+                            b1.Property<string>("MobilePhone")
+                                .HasColumnType("text")
+                                .HasColumnName("address_mobile_phone");
 
                             b1.Property<string>("PostalCode")
                                 .IsRequired()
@@ -875,13 +879,17 @@ namespace Kalon.Back.Migrations
                                 .HasColumnType("text")
                                 .HasColumnName("enterprise_contact_firstname");
 
+                            b1.Property<string>("ContactLandlinePhone")
+                                .HasColumnType("text")
+                                .HasColumnName("enterprise_contact_landline_phone");
+
                             b1.Property<string>("ContactLastname")
                                 .HasColumnType("text")
                                 .HasColumnName("enterprise_contact_lastname");
 
-                            b1.Property<string>("ContactPhone")
+                            b1.Property<string>("ContactMobilePhone")
                                 .HasColumnType("text")
-                                .HasColumnName("enterprise_contact_phone");
+                                .HasColumnName("enterprise_contact_mobile_phone");
 
                             b1.Property<string>("Country")
                                 .HasColumnType("text")
