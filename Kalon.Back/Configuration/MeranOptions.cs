@@ -15,5 +15,11 @@ public class MeranOptions
     public string? Scope { get; set; }
 
     public string ApiClientToken { get; set; } = string.Empty;
+
+    public Guid FreePlanId { get; set; }
+
+    public Guid BasicPlanId { get; set; }
+
+    public Guid PremiumPlanId { get; set; }
 }
 

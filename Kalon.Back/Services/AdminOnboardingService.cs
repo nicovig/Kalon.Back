@@ -26,6 +26,8 @@ public class AdminOnboardingService(
     {
         if (_meranOptions.ApplicationId == Guid.Empty)
             throw new InvalidOperationException("Meran:ApplicationId is not configured.");
+        if (_meranOptions.FreePlanId == Guid.Empty)
+            throw new InvalidOperationException("Meran:FreePlanId is not configured.");
 
         if (await db.Users.AnyAsync(u => u.Email == request.Email.Trim().ToLower(), ct))
             throw new InvalidOperationException($"Un compte existe déjà pour {request.Email}.");
@@ -34,7 +36,10 @@ public class AdminOnboardingService(
         var salt = passwordService.GenerateSalt();
         var hash = passwordService.HashPassword(plainPassword, salt);
 
+        var meranAuth = await meranClient.CreateAuthContextAsync(ct);
+
         var meranId = await meranClient.CreateUserAsync(
+            meranAuth,
             _meranOptions.ApplicationId,
             new MeranCreateUserRequest
             {
@@ -42,6 +47,13 @@ public class AdminOnboardingService(
                 Email = request.Email.Trim().ToLower(),
                 Plan = PlanTypes.Free
             },
+            ct);
+
+        await meranClient.CreateSubscriptionAsync(
+            meranAuth,
+            _meranOptions.ApplicationId,
+            meranId,
+            _meranOptions.FreePlanId,
             ct);
 
         var userId = Guid.NewGuid();

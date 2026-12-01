@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Kalon.Back.Configuration;
@@ -16,18 +17,35 @@ public class MeranClient(HttpClient httpClient, IOptions<MeranOptions> options, 
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task<MeranMembershipStatus> GetUserStatusAsync(Guid applicationId, Guid userId, CancellationToken cancellationToken = default)
+    public async Task<MeranAuthContext> CreateAuthContextAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(_options.BaseUrl))
             throw new InvalidOperationException("MeranOptions:BaseUrl is not configured.");
 
-        var baseUrl = _options.BaseUrl.TrimEnd('/');
-        var url = $"{baseUrl}/api/applications/{applicationId}/users/{userId}/status";
-
         var bearer = await _meranTokenProvider.GetBearerTokenAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(bearer))
+            throw new InvalidOperationException("Meran bearer token is empty.");
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+        return new MeranAuthContext(_options.BaseUrl, bearer);
+    }
+
+    public async Task<MeranMembershipStatus> GetUserStatusAsync(
+        Guid applicationId,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        var auth = await CreateAuthContextAsync(cancellationToken);
+        return await GetUserStatusAsync(auth, applicationId, userId, cancellationToken);
+    }
+
+    public async Task<MeranMembershipStatus> GetUserStatusAsync(
+        MeranAuthContext auth,
+        Guid applicationId,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        var url = $"{auth.BaseUrl}/api/applications/{applicationId}/users/{userId}/status";
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, url, auth);
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -49,19 +67,19 @@ public class MeranClient(HttpClient httpClient, IOptions<MeranOptions> options, 
         MeranCreateUserRequest createRequest,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(_options.BaseUrl))
-            throw new InvalidOperationException("MeranOptions:BaseUrl is not configured.");
+        var auth = await CreateAuthContextAsync(cancellationToken);
+        return await CreateUserAsync(auth, applicationId, createRequest, cancellationToken);
+    }
 
-        var baseUrl = _options.BaseUrl.TrimEnd('/');
-        var url = $"{baseUrl}/api/applications/{applicationId}/users";
-
-        var bearer = await _meranTokenProvider.GetBearerTokenAsync(cancellationToken);
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, url)
-        {
-            Content = JsonContent.Create(createRequest)
-        };
-        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+    public async Task<Guid> CreateUserAsync(
+        MeranAuthContext auth,
+        Guid applicationId,
+        MeranCreateUserRequest createRequest,
+        CancellationToken cancellationToken = default)
+    {
+        var url = $"{auth.BaseUrl}/api/applications/{applicationId}/users";
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, url, auth);
+        request.Content = JsonContent.Create(createRequest);
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -77,5 +95,47 @@ public class MeranClient(HttpClient httpClient, IOptions<MeranOptions> options, 
 
         return created.Id;
     }
-}
 
+    public async Task CreateSubscriptionAsync(
+        Guid applicationId,
+        Guid meranUserId,
+        Guid planId,
+        CancellationToken cancellationToken = default)
+    {
+        var auth = await CreateAuthContextAsync(cancellationToken);
+        await CreateSubscriptionAsync(auth, applicationId, meranUserId, planId, cancellationToken);
+    }
+
+    public async Task CreateSubscriptionAsync(
+        MeranAuthContext auth,
+        Guid applicationId,
+        Guid meranUserId,
+        Guid planId,
+        CancellationToken cancellationToken = default)
+    {
+        if (planId == Guid.Empty)
+            throw new InvalidOperationException("Meran planId is required.");
+
+        var url = $"{auth.BaseUrl}/api/applications/{applicationId}/users/{meranUserId}/subscriptions";
+        using var request = CreateAuthorizedRequest(HttpMethod.Post, url, auth);
+        request.Content = JsonContent.Create(new
+        {
+            applicationPlanId = planId,
+            status = "active",
+            startedAt = DateTime.UtcNow
+        });
+
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private static HttpRequestMessage CreateAuthorizedRequest(
+        HttpMethod method,
+        string url,
+        MeranAuthContext auth)
+    {
+        var request = new HttpRequestMessage(method, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", auth.BearerToken);
+        return request;
+    }
+}
